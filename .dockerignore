@@ -1,0 +1,12 @@
+.git
+.gitignore
+.dockerignore
+.env
+node_modules
+dist
+src/generated
+tests
+.claude
+.DS_Store
+*.md
+*.tsbuildinfo

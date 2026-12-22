@@ -15,6 +15,7 @@ eq = $(if $(or $(1),$(2)),$(and $(findstring $(1),$(2)),\
 
 down: docker.down
 
+logs: docker.logs
 
 up: docker.up
 
@@ -31,23 +32,30 @@ up: docker.up
 #	make docker.down
 
 docker.down:
-	-docker compose down --rmi=local -v
+	-docker compose down --rmi=local -v --remove-orphans
 
 
-# Run Docker Compose environment.
+# Build and run the environment in the background: database, migrations,
+# two application replicas and nginx on http://localhost:3000.
 #
 # Usage:
-#	make docker.up [( [background=no]
-#	                | background=yes [log=(no|yes)] )]
+#	make docker.up [log=(no|yes)]
 
-docker.up: docker.down
-	docker compose up --build \
-		$(if $(call eq,$(background),yes),-d,--abort-on-container-exit)
-ifeq ($(background),yes)
+docker.up:
+	docker compose up --build --detach
+	@echo "Wallet GraphQL API: http://localhost:3000/graphql"
 ifeq ($(log),yes)
 	docker compose logs -f
 endif
-endif
+
+
+# Follow logs of the running environment.
+#
+# Usage:
+#	make docker.logs
+
+docker.logs:
+	docker compose logs -f
 
 
 
@@ -56,5 +64,5 @@ endif
 # .PHONY section #
 ##################
 
-.PHONY: down up \
-        docker.down docker.up
+.PHONY: down logs up \
+        docker.down docker.logs docker.up
